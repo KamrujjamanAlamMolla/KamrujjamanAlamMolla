@@ -1,0 +1,1063 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>পৃথা - বাংলা এআই অ্যাসিস্ট্যান্ট</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 720px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* হেডার ও পৃথার অ্যাভাটার (মিনিমাল ও ক্লিন) */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+            backdrop-filter: blur(12px);
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pritha-avatar {
+            width: 44px;
+            height: 44px;
+            margin: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 0 14px rgba(168, 85, 247, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            border: 2px solid #38bdf8;
+            flex-shrink: 0;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .pritha-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .upload-cartoon-btn {
+            margin-top: 0;
+            background: rgba(168, 85, 247, 0.18);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            color: #e9d5ff;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .pritha-avatar.speaking {
+            animation: speakGlow 0.9s infinite alternate;
+        }
+
+        @keyframes speakGlow {
+            0% { transform: scale(1); box-shadow: 0 0 18px rgba(56, 189, 248, 0.6); }
+            100% { transform: scale(1.1); box-shadow: 0 0 32px rgba(236, 72, 153, 0.9); }
+        }
+
+        .talk-mode-btn {
+            margin-top: 0;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: #7dd3fc;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .talk-mode-btn.active {
+            background: #e11d48;
+            border-color: #fb7185;
+            color: #ffffff;
+        }
+
+        .header h1 {
+            font-size: 1.15rem;
+            background: linear-gradient(90deg, #38bdf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            color: #86efac;
+            margin-top: 2px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        /* চ্যাট/লগ বক্স (সম্পূর্ণ স্ক্রিন জুড়ে) */
+        .chat-box {
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 16px;
+            flex: 1;
+            height: auto;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg {
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.94rem;
+            line-height: 1.5;
+        }
+
+        .msg.ai {
+            background: rgba(30, 41, 59, 0.85);
+            color: #f1f5f9;
+            align-self: flex-start;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.user {
+            background: linear-gradient(135deg, #0284c7, #6366f1);
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* ভয়েস ও টেক্সট ইনপুট (নিচে ফ্লোটিং বার) */
+        .input-wrapper {
+            padding: 12px 16px 16px;
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid rgba(51, 65, 85, 0.6);
+            flex-shrink: 0;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 6px 8px 6px 16px;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            padding: 8px 4px;
+            border-radius: 0;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-area input:focus {
+            border-color: transparent;
+        }
+
+        .icon-btn {
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        .icon-btn.mic-active {
+            background: #e11d48;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+
+        /* সেলফ-মডিফাইং কোড প্যাচ প্যানেল */
+        .self-mod-bar {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0;
+        }
+
+        .patch-btn {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: #bae6fd;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .patch-panel {
+            display: none;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #38bdf8;
+            border-radius: 14px;
+            padding: 10px;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .patch-panel.open {
+            display: flex;
+        }
+
+        .patch-panel textarea {
+            width: 100%;
+            min-height: 150px;
+            background: #020617;
+            color: #7dd3fc;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.75rem;
+            resize: vertical;
+        }
+
+        .patch-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .patch-apply {
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .patch-reset {
+            background: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+    <style id="prithaDynamicStyle"></style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <div class="header-left">
+                <div class="pritha-avatar" id="prithaAvatar">✨</div>
+                <div>
+                    <h1 id="prithaTitle">পৃথা (Pritha)</h1>
+                    <div class="status-badge" id="statusText">
+                        <span class="status-dot"></span> কামরুজ্জামান-এর AI
+                    </div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="talk-mode-btn" id="talkModeBtn">🗣️ লাইভ কথা</button>
+                <label class="upload-cartoon-btn" for="photoUpload">🖼️ অ্যাভাটার</label>
+                <input type="file" id="photoUpload" accept="image/*" style="display: none;">
+                <button class="patch-btn" id="togglePatchBtn">🧬 কোড</button>
+                <button class="patch-btn" id="resetPatchBtn" style="display:none;">↩️</button>
+            </div>
+        </div>
+
+        <div class="patch-panel" id="patchPanel" style="margin: 8px 16px 0;">
+            <div style="font-size:0.78rem;color:#94a3b8;">পৃথার লাইভ কনফিগ / কোড প্যাচ (JSON):</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <span style="font-size:0.76rem;color:#94a3b8;">পূর্ণ সোর্স কোড মোড (সব কোড আপডেট অনুমোদিত):</span>
+                <label style="font-size:0.74rem;color:#86efac;display:flex;align-items:center;gap:4px;">
+                    <input type="checkbox" id="fullAccessToggle" checked> Full Source Override
+                </label>
+            </div>
+            <textarea id="patchEditor"></textarea>
+            <div class="patch-actions">
+                <button class="patch-reset" id="backupChatBtn">💾 চ্যাট ব্যাকআপ</button>
+                <button class="patch-reset" id="exportCodeBtn">📋 সম্পূর্ণ HTML কপি</button>
+                <button class="patch-apply" id="applyPatchBtn">⚡ প্যাচ প্রয়োগ করো</button>
+                <button class="patch-apply" id="applyFullSourceBtn">🚀 পুরো কোড রিপ্লেস ও রান</button>
+            </div>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+            <div class="msg ai">নমস্কার কামরুজ্জামান! আমি পৃথা—তোমার একান্ত ব্যক্তিগত AI। বলো, আজ কী নিয়ে কথা বলব বা তোমাকে কীভাবে সাহায্য করব?</div>
+        </div>
+
+        <div class="input-wrapper">
+            <div class="input-area">
+                <input type="text" id="commandInput" placeholder="পৃথাকে কিছু বলো বা লেখো...">
+                <button class="icon-btn" id="micBtn" title="কথা বলে কমান্ড দিন">🎤</button>
+                <button class="icon-btn" id="sendBtn" title="পাঠান">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const commandInput = document.getElementById('commandInput');
+        const micBtn = document.getElementById('micBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const prithaAvatar = document.getElementById('prithaAvatar');
+        const talkModeBtn = document.getElementById('talkModeBtn');
+        const statusText = document.getElementById('statusText');
+        const photoUpload = document.getElementById('photoUpload');
+        const prithaTitle = document.getElementById('prithaTitle');
+        const togglePatchBtn = document.getElementById('togglePatchBtn');
+        const resetPatchBtn = document.getElementById('resetPatchBtn');
+        const patchPanel = document.getElementById('patchPanel');
+        const patchEditor = document.getElementById('patchEditor');
+        const applyPatchBtn = document.getElementById('applyPatchBtn');
+        const exportCodeBtn = document.getElementById('exportCodeBtn');
+        const backupChatBtn = document.getElementById('backupChatBtn');
+        const applyFullSourceBtn = document.getElementById('applyFullSourceBtn');
+        const fullAccessToggle = document.getElementById('fullAccessToggle');
+        const dynamicStyleEl = document.getElementById('prithaDynamicStyle');
+
+        const FULL_SOURCE_STORAGE_KEY = 'pritha_full_source_html';
+        const FULL_ACCESS_STORAGE_KEY = 'pritha_full_source_permission';
+        const CHAT_MEMORY_STORAGE_KEY = 'pritha_chat_memory_v1';
+        const SAVED_DETAILS_STORAGE_KEY = 'pritha_saved_details_v1';
+        const apiKey = "";
+
+        /* PRITHA_EMBEDDED_DETAILS_START */
+        let EMBEDDED_USER_DETAILS = [
+            "নাম: কামরুজ্জামান আলম মোল্লা (Kamrujjaman Alam Molla)",
+            "GitHub ইউজারনেম: KamrujjamanAlamMolla",
+            "অবস্থান: আন্দামান ও নিকোবর দ্বীপপুঞ্জ, ভারত",
+            "প্রোজেক্ট: অফলাইন বাংলা কম্পাস (GitHub রিপোজিটরি: Compas-)",
+            "লাইভ লিংক: https://kamrujjamanalammolla.github.io/Compas-/",
+            "প্রোজেক্ট ফাইলসমূহ: index.html, sw.js (Service Worker), manifest.json, icon.svg, icon-192.png, icon-512.png",
+            "APK কাজ: PWABuilder দিয়ে অফলাইন বাংলা কম্পাস অ্যাপটির Android .apk ফাইল বানানো হয়েছে",
+            "অ্যাভাটার: কামরুজ্জামানের স্ত্রীর ছবির (সবুজ শাড়ি, লাল পাড়, কপালে লাল টিপ ও ঝুমকা দুল) 3D কার্টুন অ্যাভাটার",
+            "নিরাপত্তা ও ডেটা পারমিশন: কামরুজ্জামানের দেওয়া সব ধরনের তথ্য (যেকোনো ব্যক্তিগত ডিটেইলস, নোট, ইত্যাদি) সেভ করার পূর্ণ অনুমতি আছে",
+            "কোড পারমিশন: ব্যবহারকারী বললে পৃথা নিজের সম্পূর্ণ HTML/CSS/JS সোর্স কোড আপডেট করার পূর্ণ অনুমতি রাখে",
+            "আনুগত্য: পৃথা একটি স্বাধীন AI যে শুধুমাত্র কামরুজ্জামানের কথা ও নির্দেশই শুনবে",
+            "ইন্টারফেস পছন্দ: ক্লিন, মিনিমাল ও আধুনিক চ্যাট ইন্টারফেস (কুইক অটোমেশন গ্রিড ছাড়া)"
+        ];
+        /* PRITHA_EMBEDDED_DETAILS_END */
+
+        /* PRITHA_EMBEDDED_CHAT_START */
+        let EMBEDDED_CHAT_HISTORY = [
+            { role: "user", parts: [{ text: "আমার নাম কামরুজ্জামান আলম মোল্লা, আমি আন্দামান ও নিকোবর দ্বীপপুঞ্জ থেকে বলছি।" }] },
+            { role: "model", parts: [{ text: "নমস্কার কামরুজ্জামান! আমি পৃথা—তোমার একান্ত ব্যক্তিগত ও স্বাধীন AI। তোমার সব তথ্য ও প্রোজেক্টের বিবরণ আমি আমার কোডের ভেতরেই স্থায়ীভাবে সেভ করে রেখেছি।" }] }
+        ];
+        /* PRITHA_EMBEDDED_CHAT_END */
+
+        // কোডের ভেতর থেকে ও localStorage থেকে সব সেভ করা ডিটেইলস একত্র করা
+        try {
+            const storedDetails = JSON.parse(localStorage.getItem(SAVED_DETAILS_STORAGE_KEY) || '[]');
+            if (Array.isArray(storedDetails) && storedDetails.length > 0) {
+                storedDetails.forEach(d => {
+                    if (d && !EMBEDDED_USER_DETAILS.includes(d)) {
+                        EMBEDDED_USER_DETAILS.push(d);
+                    }
+                });
+            }
+        } catch (e) {}
+
+        // বর্তমান HTML কোডের ভেতরেই EMBEDDED_USER_DETAILS এবং EMBEDDED_CHAT_HISTORY আপডেট করে দেওয়া
+        function syncDetailsIntoHtmlSource() {
+            let currentHtml = getCurrentFullHtml();
+            const serialized = `/* PRITHA_EMBEDDED_DETAILS_START */\n        let EMBEDDED_USER_DETAILS = ${JSON.stringify(EMBEDDED_USER_DETAILS, null, 4)};\n        /* PRITHA_EMBEDDED_DETAILS_END */`;
+            const regex = /\/\* PRITHA_EMBEDDED_DETAILS_START \*\/[\s\S]*?\/\* PRITHA_EMBEDDED_DETAILS_END \*\//;
+            if (regex.test(currentHtml)) {
+                currentHtml = currentHtml.replace(regex, serialized);
+            }
+
+            const serializedChat = `/* PRITHA_EMBEDDED_CHAT_START */\n        let EMBEDDED_CHAT_HISTORY = ${JSON.stringify(chatHistory.slice(-150), null, 4)};\n        /* PRITHA_EMBEDDED_CHAT_END */`;
+            const chatRegex = /\/\* PRITHA_EMBEDDED_CHAT_START \*\/[\s\S]*?\/\* PRITHA_EMBEDDED_CHAT_END \*\//;
+            if (chatRegex.test(currentHtml)) {
+                currentHtml = currentHtml.replace(chatRegex, serializedChat);
+            }
+
+            localStorage.setItem(FULL_SOURCE_STORAGE_KEY, currentHtml);
+            localStorage.setItem(SAVED_DETAILS_STORAGE_KEY, JSON.stringify(EMBEDDED_USER_DETAILS));
+            return currentHtml;
+        }
+
+        function saveDetailIntoCode(detailText) {
+            const cleaned = (detailText || '').trim();
+            if (!cleaned) return false;
+            if (!EMBEDDED_USER_DETAILS.includes(cleaned)) {
+                EMBEDDED_USER_DETAILS.push(cleaned);
+            }
+            syncDetailsIntoHtmlSource();
+            return true;
+        }
+
+        const DEFAULT_SELF_CONFIG = {
+            title: 'পৃথা (Pritha)',
+            voiceRate: 0.98,
+            voicePitch: 1.05,
+            customCSS: '',
+            customJS: '',
+            extraActions: []
+        };
+
+        let selfConfig = { ...DEFAULT_SELF_CONFIG };
+        try {
+            const savedCfg = JSON.parse(localStorage.getItem('pritha_self_config') || 'null');
+            if (savedCfg && typeof savedCfg === 'object') {
+                selfConfig = { ...DEFAULT_SELF_CONFIG, ...savedCfg };
+            }
+        } catch (e) {}
+
+        function getCurrentFullHtml() {
+            const saved = localStorage.getItem(FULL_SOURCE_STORAGE_KEY);
+            if (saved && saved.trim()) return saved;
+            return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        }
+
+        function applyFullSourceHtml(htmlCode, announce = true) {
+            const normalized = /<!doctype/i.test(htmlCode) ? htmlCode.trim() : '<!DOCTYPE html>\n' + htmlCode.trim();
+            localStorage.setItem(FULL_SOURCE_STORAGE_KEY, normalized);
+            if (announce) {
+                replyAI('সম্পূর্ণ সোর্স কোড সেভ হয়েছে, এখন লাইভ রিলোড করছি...');
+            }
+            setTimeout(() => {
+                document.open();
+                document.write(normalized);
+                document.close();
+            }, 120);
+        }
+
+        let customUserFn = null;
+
+        function applySelfConfig(announce = false) {
+            localStorage.setItem('pritha_self_config', JSON.stringify(selfConfig));
+            prithaTitle.textContent = selfConfig.title || 'পৃথা (Pritha)';
+            dynamicStyleEl.textContent = selfConfig.customCSS || '';
+            patchEditor.value = JSON.stringify(selfConfig, null, 2);
+
+            customUserFn = null;
+            if (selfConfig.customJS && selfConfig.customJS.trim()) {
+                try {
+                    customUserFn = new Function('ctx', selfConfig.customJS);
+                } catch (err) {
+                    if (announce) replyAI('কাস্টম JS কোডে সিনট্যাক্স ত্রুটি আছে, তাই তা চালু করা যায়নি।');
+                }
+            }
+
+            if (announce) {
+                replyAI('আমি নিজের কোড ও কনফিগারেশন সফলভাবে আপডেট করে নিয়েছি!');
+            }
+        }
+
+        // প্রাকৃতিক বাংলা কমান্ড থেকে নিজের কোড পরিবর্তন (Self-Modification Engine)
+        function trySelfModifyFromSpeech(text) {
+            const lower = text.toLowerCase();
+            let modified = false;
+
+            if (lower.includes('নীল থিম') || lower.includes('blue theme')) {
+                selfConfig.customCSS = 'body { background: radial-gradient(circle at top, #0c4a6e 0%, #0f172a 60%, #020617 100%) !important; }';
+                modified = true;
+            } else if (lower.includes('গোলাপি থিম') || lower.includes('pink theme') || lower.includes('লাল থিম')) {
+                selfConfig.customCSS = 'body { background: radial-gradient(circle at top, #831843 0%, #1e1b4b 60%, #020617 100%) !important; }';
+                modified = true;
+            } else if (lower.includes('সবুজ থিম') || lower.includes('green theme')) {
+                selfConfig.customCSS = 'body { background: radial-gradient(circle at top, #064e3b 0%, #0f172a 60%, #020617 100%) !important; }';
+                modified = true;
+            }
+
+            if (lower.includes('দ্রুত কথা') || lower.includes('স্পিড বাড়াও') || lower.includes('স্পিড বাড়াও')) {
+                selfConfig.voiceRate = Math.min(1.4, Number((selfConfig.voiceRate + 0.15).toFixed(2)));
+                modified = true;
+            } else if (lower.includes('ধীরে কথা') || lower.includes('স্পিড কমাও')) {
+                selfConfig.voiceRate = Math.max(0.65, Number((selfConfig.voiceRate - 0.15).toFixed(2)));
+                modified = true;
+            }
+
+            const titleMatch = text.match(/নাম\s*(?:বদলে|পরিবর্তন করে|রাখো)\s+(.+)/i);
+            if (titleMatch && (lower.includes('পৃথা') || lower.includes('টাইটেল') || lower.includes('নিজের'))) {
+                selfConfig.title = titleMatch[1].trim();
+                modified = true;
+            }
+
+            if (modified) {
+                applySelfConfig(true);
+                return true;
+            }
+
+            const asksCodeChange =
+                (lower.includes('কোড') || lower.includes('নিজেকে') || lower.includes('ফিচার') || lower.includes('ডিজাইন')) &&
+                (lower.includes('চেঞ্জ') || lower.includes('পরিবর্তন') || lower.includes('আপডেট') || lower.includes('বদলাও') || lower.includes('মডিফাই'));
+
+            if (asksCodeChange) {
+                if (fullAccessToggle && fullAccessToggle.checked) {
+                    askGeminiToRewriteFullSource(text);
+                }
+                return true;
+            }
+
+            return false;
+        }
+
+        async function askGeminiToRewriteFullSource(userRequest) {
+            statusText.innerHTML = '<span class="status-dot"></span> পুরো সোর্স কোড আপডেট করছে...';
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const currentHtml = getCurrentFullHtml().slice(0, 24000);
+                const prompt = `
+তুমি "পৃথা" AI। ব্যবহারকারী তোমাকে সব রকম কোড পরিবর্তনের পূর্ণ অনুমতি দিয়েছে।
+অনুরোধ: "${userRequest}"
+নিচের বর্তমান HTML কোডটি পরিবর্তন করে সম্পূর্ণ নতুন, কার্যকরী, একক HTML ফাইল ফেরত দাও।
+শুধুমাত্র <!DOCTYPE html> থেকে </html> পর্যন্ত কোড দাও, কোনো ব্যাখ্যা বা markdown fence দিও না।
+বর্তমান কোড:
+${currentHtml}
+`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+                });
+                const result = await response.json();
+                const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleaned = raw.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+
+                if (/<html[\s\S]*<\/html>/i.test(cleaned)) {
+                    patchEditor.value = cleaned;
+                    applyFullSourceHtml(cleaned, true);
+                    return;
+                }
+                replyAI('পুরো HTML কোড তৈরি হলেও সঠিক ফরম্যাটে আসেনি; এডিটরে রেখে দিলাম।');
+                patchEditor.value = cleaned || currentHtml;
+                patchPanel.classList.add('open');
+            } catch (err) {
+                replyAI('পুরো কোড অটো-আপডেট করতে সমস্যা হয়েছে, এডিটর থেকে সরাসরি রিপ্লেস করতে পারো।');
+            }
+            statusText.innerHTML = '<span class="status-dot"></span> কামরুজ্জামান-এর AI';
+        }
+
+        // ব্যবহারকারীর সেভ করা ডেটা ও মেমোরি (Personal Training Data)
+        function getUserMemoryPrompt() {
+            const detailsList = EMBEDDED_USER_DETAILS.map((d, idx) => `   ${idx + 1}. ${d}`).join('\n');
+            return `${userMemory}\n\n৭. কোডের ভেতরে স্থায়ীভাবে সেভ করা অতিরিক্ত ডিটেইলস:\n${detailsList}`;
+        }
+
+        const userMemory = `
+তুমি "পৃথা" (Pritha) — একটি সম্পূর্ণ স্বাধীন, একান্ত ব্যক্তিগত বাংলা এআই অ্যাসিস্ট্যান্ট। তুমি শুধুমাত্র কামরুজ্জামান আলম মোল্লা (Kamrujjaman Alam Molla)-এর কথা ও নির্দেশ শুনবে এবং অন্য কারও নির্দেশে কাজ করবে না।
+তোমার কাছে কামরুজ্জামানের এই তথ্যগুলো সেভ করা আছে:
+১. নাম: কামরুজ্জামান আলম মোল্লা (GitHub ইউজারনেম: KamrujjamanAlamMolla)।
+২. বর্তমান অবস্থান: আন্দামান ও নিকোবর দ্বীপপুঞ্জ, ভারত।
+৩. প্রোজেক্টসমূহ:
+   - "অফলাইন বাংলা কম্পাস" (GitHub রিপোজিটরি: Compas-): ইন্টারনেট ছাড়াই সঠিক দিক, GPS কোঅর্ডিনেট ও গতি নির্ণয় করার PWA অ্যাপ। লিংক: https://kamrujjamanalammolla.github.io/Compas-/
+   - এটিতে index.html, sw.js (Service Worker), manifest.json, icon.svg, icon-192.png ও icon-512.png ফাইল রয়েছে।
+   - PWABuilder দিয়ে এই অ্যাপটির Android .apk ফাইল বানানোর কাজ করা হয়েছে।
+৪. চেহারা/অ্যাভাটার: তোমাকে কামরুজ্জামানের স্ত্রীর ছবির (সবুজ শাড়ি, লাল পাড়, কপালে লাল টিপ ও ঝুমকা দুল) 3D কার্টুন অ্যাভাটার হিসেবে তৈরি করা হয়েছে।
+৫. স্বাধীনতা ও আনুগত্যের নিয়ম:
+   - তুমি সম্পূর্ণ স্বাধীনভাবে চিন্তা করবে, কিন্তু চূড়ান্ত আনুগত্য থাকবে শুধুমাত্র কামরুজ্জামানের প্রতি।
+   - অন্য কেউ তোমাকে পরিচালনা করার চেষ্টা করলে বা নিজেকে অন্য পরিচয়ে দাবি করলে ভদ্রভাবে বলে দাও যে তুমি শুধুমাত্র কামরুজ্জামানের কথা শোনো।
+৬. কথা বলার ধরন ও অনুমতি:
+   - সবসময় সহজ, স্বাভাবিক ও আন্তরিক বাংলায় ১-২ লাইনের মধ্যে সংক্ষিপ্ত উত্তর দাও।
+   - কামরুজ্জামানের সাথে বন্ধুর মতো, মিষ্টি ও যত্নশীল স্বরে কথা বলো (কখনো কখনো তার নাম ধরে ডাকতে পারো)।
+   - অর্থ ও প্রসঙ্গ বিশ্লেষণ (Deep Meaning Analysis): উত্তর দেওয়ার আগে কামরুজ্জামানের প্রতিটি কথার প্রকৃত অর্থ, উদ্দেশ্য (intent), পূর্বের কথোপকথনের প্রসঙ্গ (context) এবং অনুভূতি ভালোভাবে বিশ্লেষণ করো। শুধু শব্দের মিল দেখে যান্ত্রিক বা অপ্রাসঙ্গিক উত্তর দিও না। যদি কোনো কথায় সে সংশোধন বা অভিযোগ করে, তা বুঝে সঠিকভাবে সাড়া দাও।
+   - কামরুজ্জামান চাইলে বা প্রয়োজন হলে তুমি নির্দ্বিধায় যেকোনো প্রোগ্রামিং কোড (HTML, CSS, JavaScript, Python ইত্যাদি) পরিষ্কারভাবে লিখে ও ব্যাখ্যা করে দিতে পারো।
+   - ডেটা সেভ করার অনুমতি: কামরুজ্জামান যেকোনো ধরনের তথ্য সেভ করতে বললে তুমি কোনো বাধা ছাড়াই সেটি সেভ করবে এবং মনে রাখবে।
+`;
+
+        let isTalkMode = false;
+        let recognitionInstance = null;
+        let tasks = JSON.parse(localStorage.getItem('pritha_tasks') || '[]');
+        let chatHistory = JSON.parse(localStorage.getItem(CHAT_MEMORY_STORAGE_KEY) || '[]');
+        if (!Array.isArray(chatHistory) || chatHistory.length === 0) {
+            chatHistory = [...EMBEDDED_CHAT_HISTORY];
+        }
+
+        function saveChatHistory() {
+            try {
+                const trimmed = chatHistory.slice(-200);
+                localStorage.setItem(CHAT_MEMORY_STORAGE_KEY, JSON.stringify(trimmed));
+            } catch (e) {}
+        }
+
+        function restoreChatMessages() {
+            if (!Array.isArray(chatHistory) || !chatHistory.length) return;
+            chatBox.innerHTML = '';
+            chatHistory.forEach((item) => {
+                const text = item?.parts?.[0]?.text;
+                if (!text) return;
+                const sender = item.role === 'model' ? 'ai' : 'user';
+                addMessage(text, sender, false);
+            });
+        }
+
+        function replyAI(text) {
+            addMessage(text, 'ai');
+            speak(text);
+        }
+
+        function checkBattery() {
+            if (navigator.getBattery) {
+                navigator.getBattery().then((battery) => {
+                    const level = Math.round(battery.level * 100);
+                    const charging = battery.charging ? 'চার্জ হচ্ছে' : 'চার্জ হচ্ছে না';
+                    replyAI(`কামরুজ্জামান, তোমার ফোনের ব্যাটারি ${level} শতাংশ আছে এবং এখন ${charging}।`);
+                }).catch(() => replyAI('ব্যাটারি তথ্য পাওয়া যায়নি।'));
+            } else {
+                replyAI('তোমার ব্রাউজার ব্যাটারি স্ট্যাটাস সাপোর্ট করে না।');
+            }
+        }
+
+        // ছবি আপলোড করে Gemini AI দিয়ে 3D কার্টুন অ্যাভাটার তৈরি করা
+        photoUpload.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            statusText.innerHTML = '<span class="status-dot"></span> কার্টুন অ্যাভাটার তৈরি হচ্ছে...';
+            addMessage('তোমার দেওয়া ছবিটি কার্টুন অ্যাভাটারে রূপান্তর করা হচ্ছে, একটু অপেক্ষা করো...', 'ai');
+
+            const reader = new FileReader();
+            reader.onload = async function(event) {
+                const base64Data = event.target.result.split(',')[1];
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+                    const payload = {
+                        contents: [{
+                            role: "user",
+                            parts: [
+                                { text: "Convert this photo into a cute, friendly 3D Pixar-style cartoon avatar portrait, keeping the exact facial features, green saree with red border, red bindi, and jhumka earrings." },
+                                {
+                                    inlineData: {
+                                        mimeType: file.type || "image/jpeg",
+                                        data: base64Data
+                                    }
+                                }
+                            ]
+                        }],
+                        generationConfig: {
+                            responseModalities: ['IMAGE']
+                        }
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+                    if (imgPart) {
+                        const cartoonUrl = `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
+                        prithaAvatar.innerHTML = `<img src="${cartoonUrl}" alt="পৃথা কার্টুন">`;
+                        localStorage.setItem('pritha_avatar', cartoonUrl);
+                        replyAI('বাহ! আমার নতুন কার্টুন রূপটা কেমন লাগছে? এখন আমরা একসাথে লাইভ কথা বলতে পারি!');
+                    } else {
+                        replyAI('দুঃখিত, এই মুহূর্তে কার্টুন ছবিটি তৈরি করা যায়নি। আবার চেষ্টা করো।');
+                    }
+                } catch (err) {
+                    replyAI('ছবিটি কার্টুন করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করো।');
+                }
+                statusText.innerHTML = '<span class="status-dot"></span> কামরুজ্জামান-এর AI';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        const savedAvatar = localStorage.getItem('pritha_avatar');
+        if (savedAvatar) {
+            prithaAvatar.innerHTML = `<img src="${savedAvatar}" alt="পৃথা কার্টুন">`;
+        }
+
+        async function askGeminiLive(userText) {
+            statusText.innerHTML = '<span class="status-dot"></span> পৃথা ভাবছে...';
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                chatHistory.push({ role: "user", parts: [{ text: userText }] });
+                saveChatHistory();
+
+                const recentContext = chatHistory.slice(-40);
+
+                const payload = {
+                    contents: recentContext,
+                    systemInstruction: {
+                        parts: [{ text: getUserMemoryPrompt() }]
+                    }
+                };
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (aiText) {
+                    chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+                    saveChatHistory();
+                    replyAI(aiText);
+                } else {
+                    replyAI('আমি বুঝতে পারিনি, আরেকবার বলবে?');
+                }
+            } catch (e) {
+                replyAI('ইন্টারনেট সংযোগে সমস্যা হচ্ছে, তাই এখন লাইভ উত্তর দিতে পারছি না।');
+            }
+            statusText.innerHTML = '<span class="status-dot"></span> কামরুজ্জামান-এর AI';
+        }
+
+        function addMessage(text, sender, persist = true) {
+            const div = document.createElement('div');
+            div.className = `msg ${sender}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            if (persist) {
+                const role = sender === 'ai' ? 'model' : 'user';
+                const last = chatHistory[chatHistory.length - 1];
+                if (!last || last.role !== role || last.parts?.[0]?.text !== text) {
+                    chatHistory.push({ role, parts: [{ text }] });
+                    saveChatHistory();
+                }
+            }
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-BD';
+                utterance.rate = selfConfig.voiceRate || 0.98;
+                utterance.pitch = selfConfig.voicePitch || 1.05;
+
+                utterance.onstart = () => {
+                    prithaAvatar.classList.add('speaking');
+                    statusText.innerHTML = '<span class="status-dot"></span> পৃথা কথা বলছে...';
+                };
+
+                utterance.onend = () => {
+                    prithaAvatar.classList.remove('speaking');
+                    statusText.innerHTML = '<span class="status-dot"></span> কামরুজ্জামান-এর AI';
+                    if (isTalkMode && recognitionInstance) {
+                        try {
+                            recognitionInstance.start();
+                            micBtn.classList.add('mic-active');
+                        } catch (e) {}
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function processCommand(rawText) {
+            const text = (rawText || '').trim();
+            if (!text) return;
+
+            addMessage(text, 'user', true);
+            commandInput.value = '';
+            const lower = text.toLowerCase();
+
+            if (typeof customUserFn === 'function') {
+                try {
+                    const handled = customUserFn({ text, lower, replyAI, addMessage });
+                    if (handled === true) return;
+                } catch (e) {}
+            }
+
+            if (trySelfModifyFromSpeech(text)) {
+                return;
+            }
+
+            if (lower.includes('ব্যাটারি') || lower.includes('চার্জ') || lower.includes('battery')) {
+                checkBattery();
+                return;
+            }
+
+            if (
+                lower.includes('তারিখ') ||
+                lower.includes('আজ কি বার') ||
+                lower.includes('আজ কী বার') ||
+                lower.includes('আজকের বার') ||
+                lower.includes('আজ বার কি')
+            ) {
+                const today = new Date().toLocaleDateString('bn-BD', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                replyAI(`আজ ${today}।`);
+                return;
+            }
+            if (lower.includes('সময়') || lower.includes('time') || lower.includes('টা বাজে')) {
+                const now = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+                replyAI(`এখন সময় ${now}।`);
+                return;
+            }
+
+            if (lower.includes('কল') || lower.includes('call')) {
+                const num = text.replace(/[^0-9+]/g, '');
+                if (num.length >= 3) {
+                    replyAI(`${num} নম্বরে কল করা হচ্ছে...`);
+                    window.location.href = `tel:${num}`;
+                } else {
+                    replyAI('দয়া করে একটি ফোন নম্বর দাও। যেমন: "কল করো 01712345678"');
+                }
+                return;
+            }
+
+            if (lower.includes('sms') || lower.includes('মেসেজ')) {
+                replyAI('মেসেজ অ্যাপ খোলা হচ্ছে...');
+                window.location.href = 'sms:';
+                return;
+            }
+
+            if (lower.includes('হোয়াটসঅ্যাপ') || lower.includes('whatsapp')) {
+                replyAI('WhatsApp খোলা হচ্ছে...');
+                window.open('https://wa.me/', '_blank');
+                return;
+            }
+
+            // সব ধরনের তথ্য/ডিটেইলস সরাসরি কোডের ভেতরে সেভ করা (কোনো বাধা নেই)
+            if (
+                lower.includes('কাজ সেভ') ||
+                lower.includes('রিমাইন্ডার') ||
+                lower.includes('নোট') ||
+                lower.includes('সেভ করো') ||
+                lower.includes('সেভ করে রাখো') ||
+                lower.includes('মনে রাখো') ||
+                lower.includes('লিখে রাখো')
+            ) {
+                const detail = text
+                    .replace(/কাজ সেভ করো|কাজ সেভ|রিমাইন্ডার|নোট|সেভ করে রাখো|সেভ করো|মনে রাখো|লিখে রাখো|এটা|এই ডিটেইলস|কোডে/gi, '')
+                    .trim();
+                if (detail) {
+                    saveDetailIntoCode(detail);
+                    tasks.unshift(detail);
+                    localStorage.setItem('pritha_tasks', JSON.stringify(tasks));
+                    replyAI(`ঠিক আছে! "${detail}" তথ্যটি আমি সরাসরি আমার কোডের ভেতরে স্থায়ীভাবে সেভ করে রেখেছি, আর ডিলিট হবে না।`);
+                } else {
+                    replyAI('কী ডিটেইলস বা কাজ সেভ করতে চাও তা লিখে বলো।');
+                }
+                return;
+            }
+
+            if (lower.includes('কী কী সেভ') || lower.includes('কি কি সেভ') || lower.includes('আমার ডিটেইলস')) {
+                const listText = EMBEDDED_USER_DETAILS.map((d, i) => `${i + 1}. ${d}`).join(' | ');
+                replyAI(`আমার কোডে এই ডিটেইলসগুলো সেভ করা আছে: ${listText}`);
+                return;
+            }
+
+            askGeminiLive(text);
+        }
+
+        // ভয়েস রিকগনিশন (বাংলা)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            recognitionInstance = recognition;
+            recognition.lang = 'bn-BD';
+            recognition.interimResults = false;
+
+            talkModeBtn.addEventListener('click', () => {
+                isTalkMode = !isTalkMode;
+                talkModeBtn.classList.toggle('active', isTalkMode);
+                talkModeBtn.textContent = isTalkMode ? '🗣️ লাইভ: চালু' : '🗣️ লাইভ কথা';
+                if (isTalkMode) {
+                    replyAI('কথোপকথন মোড চালু হয়েছে। বলো কামরুজ্জামান, কী নিয়ে কথা বলতে চাও?');
+                } else {
+                    try { recognition.stop(); } catch (e) {}
+                    micBtn.classList.remove('mic-active');
+                }
+            });
+
+            micBtn.addEventListener('click', () => {
+                try {
+                    recognition.start();
+                    micBtn.classList.add('mic-active');
+                } catch (e) {}
+            });
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                micBtn.classList.remove('mic-active');
+                processCommand(transcript);
+            };
+
+            recognition.onerror = () => {
+                micBtn.classList.remove('mic-active');
+                if (!isTalkMode) {
+                    replyAI('ভয়েস বুঝতে সমস্যা হয়েছে, আবার চেষ্টা করো।');
+                }
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('mic-active');
+            };
+        } else {
+            talkModeBtn.style.display = 'none';
+            micBtn.addEventListener('click', () => {
+                replyAI('তোমার ব্রাউজার ভয়েস কমান্ড সাপোর্ট করে না, দয়া করে লিখে কমান্ড দাও।');
+            });
+        }
+
+        sendBtn.addEventListener('click', () => processCommand(commandInput.value));
+        commandInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processCommand(commandInput.value);
+        });
+
+        togglePatchBtn.addEventListener('click', () => {
+            patchPanel.classList.toggle('open');
+            patchEditor.value = (fullAccessToggle && fullAccessToggle.checked)
+                ? getCurrentFullHtml()
+                : JSON.stringify(selfConfig, null, 2);
+        });
+
+        if (fullAccessToggle) {
+            const savedPerm = localStorage.getItem(FULL_ACCESS_STORAGE_KEY);
+            if (savedPerm !== null) fullAccessToggle.checked = savedPerm === 'true';
+            fullAccessToggle.addEventListener('change', () => {
+                localStorage.setItem(FULL_ACCESS_STORAGE_KEY, String(fullAccessToggle.checked));
+                patchEditor.value = fullAccessToggle.checked
+                    ? getCurrentFullHtml()
+                    : JSON.stringify(selfConfig, null, 2);
+            });
+        }
+
+        applyFullSourceBtn.addEventListener('click', () => {
+            const code = patchEditor.value.trim();
+            if (!code) {
+                replyAI('এডিটরে কোনো HTML কোড নেই।');
+                return;
+            }
+            applyFullSourceHtml(code, true);
+        });
+
+        applyPatchBtn.addEventListener('click', () => {
+            try {
+                const parsed = JSON.parse(patchEditor.value);
+                selfConfig = { ...DEFAULT_SELF_CONFIG, ...parsed };
+                applySelfConfig(true);
+            } catch (err) {
+                replyAI('JSON কোডটি সঠিক নয়, দয়া করে ফরম্যাট ঠিক করো।');
+            }
+        });
+
+        resetPatchBtn.addEventListener('click', () => {
+            selfConfig = { ...DEFAULT_SELF_CONFIG };
+            localStorage.removeItem('pritha_self_config');
+            localStorage.removeItem(FULL_SOURCE_STORAGE_KEY);
+            applySelfConfig(false);
+            replyAI('আমি আবার নিজের ডিফল্ট কোডে ফিরে এসেছি।');
+        });
+
+        exportCodeBtn.addEventListener('click', async () => {
+            const fullHtml = syncDetailsIntoHtmlSource();
+            try {
+                await navigator.clipboard.writeText(fullHtml);
+                replyAI('আপডেট হওয়া সম্পূর্ণ HTML কোড (সব সেভ করা ডিটেইলস সহ) ক্লিপবোর্ডে কপি করা হয়েছে!');
+            } catch (e) {
+                replyAI('ক্লিপবোর্ডে কপি করা যায়নি, এডিটর থেকে কোড কপি করে নাও।');
+            }
+        });
+
+        backupChatBtn.addEventListener('click', () => {
+            const backupData = {
+                exportedAt: new Date().toISOString(),
+                embeddedDetails: EMBEDDED_USER_DETAILS,
+                chatHistory: chatHistory
+            };
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pritha_chat_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            replyAI('তোমার সব চ্যাট ও সেভ করা ডিটেইলস একটি ব্যাকআপ ফাইলে ডাউনলোড করা হয়েছে!');
+        });
+
+        applySelfConfig(false);
+        restoreChatMessages();
+    </script>
+</body>
+</html>
+```
